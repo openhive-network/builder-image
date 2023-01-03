@@ -1,2 +1,1 @@
-docker run --rm --init --pid=host -e UID=$(id -u) -e GID=$(id -g) --name hive-builder -itd -v /mnt/ssd/hive:/home/hived/workspace -p 2022:22  registry.gitlab.syncad.com/hive/hive/hive-builder:ubuntu20.04-5
-
+docker run --rm --init --pid=host --name haf-builder -it -v /mnt/ssd/hive:/workspace -p 2023:22  registry.gitlab.syncad.com/hive/haf/haf-builder:ubuntu20.04-6
