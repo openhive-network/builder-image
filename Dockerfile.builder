@@ -15,7 +15,7 @@ ADD --chown=hived --chmod=644 authorized_keys /home/hived/.ssh/authorized_keys
 ADD sshd_config .
 
 RUN sudo apt update && \
-    sudo apt install -y rsync gdb  &&\
+    sudo apt install -y rsync gdb bash-completion &&\
     sudo -n rm -f /etc/service/sshd/down
 
 # Regenerate SSH host keys. baseimage-docker does not contain any, so you
