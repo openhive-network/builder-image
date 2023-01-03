@@ -25,7 +25,7 @@ RUN sudo -n /etc/my_init.d/00_regen_ssh_host_keys.sh
 
 RUN sudo -n cp sshd_config /etc/ssh/sshd_config
 
-VOLUME /home/${DEFAULT_USER}/workspace
+VOLUME /workspace
 
 EXPOSE 22
 
