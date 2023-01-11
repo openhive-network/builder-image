@@ -2,7 +2,7 @@ export DOCKER_BUILDKIT=1
  
 HOST_USER=$(whoami)
 
-CI_IMAGE_TAG=:ubuntu20.04-6
+CI_IMAGE_TAG=:ubuntu20.04-7
 
 docker build --target=haf-builder --build-arg CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/ \
   --build-arg CI_IMAGE_TAG=${CI_IMAGE_TAG} \
