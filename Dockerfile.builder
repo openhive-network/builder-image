@@ -1,7 +1,7 @@
-# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu20.04-7  -f Dockerfile.builder .
+# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-2  -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
-ARG CI_IMAGE_TAG=:ubuntu20.04-7
+ARG CI_IMAGE_TAG=:ubuntu22.04-2
 
 FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
