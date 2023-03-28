@@ -7,46 +7,50 @@ FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
 ARG DEFAULT_USER_UID=1000
 ARG DEFAULT_USER_GID=1000
-
 ARG DEFAULT_USER=haf_admin
+ARG DOCKER_GROUP=123
 
 ENV DEFAULT_USER=${DEFAULT_USER}
 ENV DEFAULT_USER_UID=${DEFAULT_USER_UID}
 ENV DEFAULT_USER_GID=${DEFAULT_USER_GID}
+ENV DOCKER_GROUP=${DOCKER_GROUP}
 ENV DISPLAY=host.docker.internal:0.0
+ENV DEBIAN_FRONTEND=noniteractive
 
 USER root
 
-RUN (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) && (groupmod -o -g ${DEFAULT_USER_GID} ${DEFAULT_USER} || true) && usermod -o -u ${DEFAULT_USER_UID} -g ${DEFAULT_USER_GID} ${DEFAULT_USER} && \
-  echo DISPLAY=${DISPLAY} >> /etc/environment && echo DEFAULT_USER=${DEFAULT_USER} >> /etc/environment
+RUN (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
+  && (groupmod -o -g ${DEFAULT_USER_GID} ${DEFAULT_USER} || true) \
+  && (addgroup --gid ${DOCKER_GROUP} docker || true) \
+  && usermod -o -u ${DEFAULT_USER_UID} -g ${DOCKER_GROUP} ${DEFAULT_USER} \
+  && usermod -o -u ${DEFAULT_USER_UID} -g ${DEFAULT_USER_GID} ${DEFAULT_USER} \
+  && echo DISPLAY=${DISPLAY} >> /etc/environment \
+  && echo DEFAULT_USER=${DEFAULT_USER} >> /etc/environment \
+  && apt update \
+  && apt install -y --no-install-recommends apt-transport-https ca-certificates gnupg-agent software-properties-common \
+  && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/trusted.gpg.d/docker-archive-keyring.gpg \
+  && add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(. /etc/os-release; echo "$UBUNTU_CODENAME") stable" \
+  && apt update \
+  && apt -y install docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
+  && usermod -aG ${DOCKER_GROUP} ${DEFAULT_USER} \
+  && rm -f /etc/service/sshd/down \
+  && rm -rf /var/lib/apt/lists/* \
+  && /etc/my_init.d/00_regen_ssh_host_keys.sh
+
+COPY sshd_config /etc/ssh/sshd_config
 
 USER ${DEFAULT_USER}
-
-ADD --chown=${DEFAULT_USER} --chmod=644 authorized_keys /home/${DEFAULT_USER}/.ssh/authorized_keys
-ADD --chown=hived --chmod=644 authorized_keys /home/hived/.ssh/authorized_keys
-ADD sshd_config .
-
-RUN sudo apt update && \
-    DEBIAN_FRONTEND=noniteractive sudo -nE apt install -y jq rsync gdb bash-completion && \
-    sudo -n rm -f /etc/service/sshd/down
-
-# Regenerate SSH host keys. baseimage-docker does not contain any, so you
-# have to do that yourself. You may also comment out this instruction; the
-# init system will auto-generate one during boot.
-RUN sudo -n /etc/my_init.d/00_regen_ssh_host_keys.sh
-
-RUN sudo -n cp sshd_config /etc/ssh/sshd_config
 
 VOLUME /workspace
 
 EXPOSE 22
 
-STOPSIGNAL SIGINT 
+STOPSIGNAL SIGINT
 
 CMD [ "/usr/bin/sudo", "-nE", "/usr/sbin/sshd", "-D", "-e" ]
 
 FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 
 RUN sudo apt update && \
-    DEBIAN_FRONTEND=noniteractive sudo -nE apt install -y fontconfig xserver-xorg && \
-    cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2022.3.1.tar.gz && tar xf pycharm-community-2022.3.1.tar.gz && rm pycharm-community-2022.3.1.tar.gz
+  DEBIAN_FRONTEND=noniteractive sudo -nE apt install -y fontconfig xserver-xorg && \
+  cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2022.3.1.tar.gz && tar xf pycharm-community-2022.3.1.tar.gz && rm pycharm-community-2022.3.1.tar.gz
