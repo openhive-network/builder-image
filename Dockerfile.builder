@@ -1,4 +1,4 @@
-# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-2  -f Dockerfile.builder .
+# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-3 -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
 ARG CI_IMAGE_TAG=:ubuntu22.04-3
@@ -33,6 +33,8 @@ RUN (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
   && apt update \
   && apt -y install docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
   && usermod -aG ${DOCKER_GROUP} ${DEFAULT_USER} \
+  && mv /usr/bin/pkexec /usr/bin/pkexec.old \
+  && ln -s /usr/bin/sudo /usr/bin/pkexec \
   && rm -f /etc/service/sshd/down \
   && rm -rf /var/lib/apt/lists/* \
   && /etc/my_init.d/00_regen_ssh_host_keys.sh
@@ -41,13 +43,16 @@ COPY sshd_config /etc/ssh/sshd_config
 
 USER ${DEFAULT_USER}
 
+COPY docker_entrypoint.sh .bash_aliases .gitconfig /home/${DEFAULT_USER}/
+
 VOLUME /workspace
 
 EXPOSE 22
 
 STOPSIGNAL SIGINT
 
-CMD [ "/usr/bin/sudo", "-nE", "/usr/sbin/sshd", "-D", "-e" ]
+ENTRYPOINT [ "./docker_entrypoint.sh" ]
+
 
 FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 

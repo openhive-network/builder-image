@@ -17,6 +17,8 @@ cd builder-image
   - container name ( *--name haf-builder* )
   - mapping folder ( *-v /storage1/data:/workspace* )
   - ssh port ( *-p 2023:22* )
+- in file .gitconfig (your name, e-mail and git alias preferences)
+- if file .bash_aliases (your favourite bash aliases)
 
 ## Image building
 
@@ -44,10 +46,11 @@ ssh haf_admin@${CONTAINER_IP}
 
 You can use a plugin for **VSC** called *Remote - SSH* to connect to the container.
 
+When you run the container for the first time, it creates a folder named .vscode-server in */workspace* and links it symbolically to your home directory (*/home/haf-admin/.vscode-server*) - this allows you to keep installed plugins and settings in case the container crashes. On restart or reboot, the container will recognize that it already has such a folder and use its contents. Do not delete it unless you know what you are doing ;)
+
 Access is best configured using the *~/.ssh/config* file example content below
 
 ```txt
-
 Host container
   HostName 172.16.0.12
   User haf_admin
@@ -55,7 +58,7 @@ Host container
   IdentityFile ~/.ssh/id_rsa
 ```
 
-Connecting from within **VSC** - press *Ctrl-Shift-p* and type *remote ssh*, select option *Remote SSH: Connect to host...* and choice your previously defined connection.
+Connecting from within **VSC** - press *Ctrl-Shift-p* and type *remote ssh*, select option *Remote SSH: Connect to host...* and choice your previously defined connection(*container*).
 
 #### Using sshfs
 
@@ -71,9 +74,11 @@ sudo vim /etc/fuse.conf (uncomment this option ->  #user_allow_other)
 mkdir ~/extrernal
 
 sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions container:/workspace/ ~/external/
+```
 
 or
 
+```bash
 sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions,IdentityFile=~/.ssh/id_rsa haf_admin@172.16.0.12:/workspace/ ~/external/
 
 ```
