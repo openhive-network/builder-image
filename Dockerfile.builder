@@ -43,7 +43,11 @@ COPY sshd_config /etc/ssh/sshd_config
 
 USER ${DEFAULT_USER}
 
-COPY docker_entrypoint.sh .bash_aliases .gitconfig /home/${DEFAULT_USER}/
+COPY docker_entrypoint.sh /home/${DEFAULT_USER}
+ADD --chown=${DEFAULT_USER} --chmod=644 .bash_aliases /home/${DEFAULT_USER}/
+ADD --chown=${DEFAULT_USER} --chmod=644 .gitconfig /home/${DEFAULT_USER}/
+ADD --chown=${DEFAULT_USER} --chmod=644 authorized_keys /home/${DEFAULT_USER}/.ssh/authorized_keys
+ADD --chown=hived --chmod=644 authorized_keys /home/hived/.ssh/authorized_keys
 
 VOLUME /workspace
 
@@ -52,7 +56,6 @@ EXPOSE 22
 STOPSIGNAL SIGINT
 
 ENTRYPOINT [ "./docker_entrypoint.sh" ]
-
 
 FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 

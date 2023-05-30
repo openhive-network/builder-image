@@ -3,12 +3,15 @@
 set -xeuo pipefail
 
 DATADIR="/workspace/.vscode-server"
+SYM_LINK=".vscode-server"
 
 if [ ! -d "$DATADIR" ]; then
   mkdir -p ${DATADIR}
-  /usr/bin/sudo chown $UID:$UID ~/.gitconfig
-  /usr/bin/sudo chown $UID:$UID ~/.bash_aliases
 fi
 
-ln -s ${DATADIR} ~/.vscode-server
+if [ ! -L "$SYM_LINK" ]; then
+  ln -s ${DATADIR} ${SYM_LINK}
+fi
+
+/usr/bin/sudo -n -E /usr/sbin/service docker start
 /usr/bin/sudo -n -E /usr/sbin/sshd -D -e
