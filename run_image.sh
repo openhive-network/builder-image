@@ -4,4 +4,6 @@ docker run -dti --restart always --init --pid=host --name haf-builder \
 	--privileged \
 	-p 2023:22 \
 	--cap-add=SYS_PTRACE \
+	--cap-add=SYS_ADMIN \
+	--shm-size 1073741824 \
 	registry.gitlab.syncad.com/hive/haf/haf-builder:ubuntu22.04-3
