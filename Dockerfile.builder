@@ -32,7 +32,8 @@ RUN (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
   && add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(. /etc/os-release; echo "$UBUNTU_CODENAME") stable" \
   && apt update \
   && apt -y install docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
-  && usermod -aG ${DOCKER_GROUP} ${DEFAULT_USER} \
+  && usermod -aG docker ${DEFAULT_USER} \
+  && newgrp docker \
   && mv /usr/bin/pkexec /usr/bin/pkexec.old \
   && ln -s /usr/bin/sudo /usr/bin/pkexec \
   && rm -f /etc/service/sshd/down \
