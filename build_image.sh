@@ -4,7 +4,7 @@ HOST_USER=$(whoami)
 
 DOCKER_GROUP=$(getent group docker | cut -d: -f3)
 
-CI_IMAGE_TAG=:ubuntu22.04-5
+CI_IMAGE_TAG=:ubuntu22.04-7
 
 docker build --target=haf-builder --build-arg CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/ \
   --build-arg CI_IMAGE_TAG=${CI_IMAGE_TAG} \
