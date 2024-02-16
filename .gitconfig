@@ -4,8 +4,38 @@
 [core]
 	editor = vim
 [alias]
-  s = status
-	l = log --graph --pretty=format:'%C(yellow)%h%Creset -%C(red bold)%d%Creset %s %C(blue bold)%cn%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative --all
-	br = branch -vv
-	f = fetch --all
-	# your aliases
+        a = add -p
+        c = commit -v
+        d = diff
+        ds = diff --staged
+        dsw = diff --staged --word-diff
+        dw = diff --word-diff
+        ra = rebase --abort
+        rc = rebase --continue
+        ri = rebase --interactive --autostash --autosquash
+        rs = rebase --show-current-patch
+        s = status
+        l = log --decorate --oneline --graph
+        la = log --all --decorate --oneline --graph
+        fix = commit --fixup
+        getlastcommit = for-each-ref --sort=-committerdate refs/heads/ --format='%(committerdate:short) %(authorname) %(refname:short)'
+        branches = for-each-ref --format=' %(authorname) %09 %(refname)' --sort=authorname
+        f = fetch --prune
+        ct = checkout
+        pf = push --force-with-lease
+        ps = push -o ci.skip
+        pfs = push --force-with-lease -o ci.skip
+        cto = checkout origin/develop
+        rio = rebase --interactive --autostash --autosquash origin/develop
+[diff]
+    tool = meld
+[difftool]
+    prompt = false
+[difftool "meld"]
+    cmd = meld "$LOCAL" "$REMOTE"
+[merge]
+    tool = meld
+[mergetool "meld"]
+    cmd = meld "$LOCAL" "$BASE" "$REMOTE" --output "$MERGED"
+[cola]
+        spellcheck = false

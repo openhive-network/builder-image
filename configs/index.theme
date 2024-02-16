@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=theme
+Type=X-GNOME-Metatheme
+Comment=
+
+[X-GNOME-Metatheme]
+GtkTheme=Yaru-blue-dark
+MetacityTheme=Yaru-dark
+IconTheme=Yaru-blue-dark
+GtkColorScheme=tooltip_fg_color:#f7f7f7,tooltip_bg_color:#353535
+CursorTheme=Yaru
+CursorSize=24
+NotificationTheme=slider
+BackgroundImage=/usr/share/backgrounds/mate/abstract/Silk.png

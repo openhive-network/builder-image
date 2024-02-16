@@ -1,6 +1,6 @@
 # BUILDER-IMAGE
 
-The repository contains the code needed to build a container to support the work of developers. It includes the necessary libraries and tools. Image has built-in access to the docker engine of the machine on which it will be built/run.
+The repository contains the code needed to build a container to support the work of developers. It includes the necessary libraries and tools. Image has built-in access to the docker engine of the machine on which it will be built/run. This version in addition to access via ssh also has the option of connecting via a browser and using a graphical user interface. PyCharm and Visual Studio Code are installed by default.
 
 ## Cloning a repository
 
@@ -17,6 +17,7 @@ cd builder-image
   - container name ( *--name haf-builder* )
   - mapping folder ( *-v /storage1/data:/workspace* )
   - ssh port ( *-p 2023:22* )
+  - noVNC port (*-p 6080:6080* )
 - in file .gitconfig (your name, e-mail and git alias preferences)
 - if file .bash_aliases (your favourite bash aliases)
 
@@ -40,6 +41,12 @@ Once the container is running, you can access it by running the command
 CONTAINER_IP=$(docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' haf-builder)
 
 ssh haf_admin@${CONTAINER_IP}
+```
+
+or open your browser, type address:
+
+```txt
+http://ip_where_the_container_is_running:6080
 ```
 
 ### Notes for VSC/PyCharm users
@@ -86,3 +93,20 @@ sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions,IdentityFile=~/.ss
 Where: *container* is predefined in *~/.ssh/config* connection
 
 From now on, you can use sshfs to access a submapped resource provided by a container just like a local file system.
+
+#### How to & Q/A
+
+**Q:** What should I do at the beginning?
+**A:** Change the default password for your user (you will need it if you use the Lock screen option) to unlock the session, and change the default password for access after connecting via noVNC. You can find the answer how to do this below. You can also use some "strong password" when building the container. You can find the appropriate option in Dockerfile.bulder(*ARG DEFAULT_PASSWORD=........*)
+
+**Q:** How to change password for my user?
+**A:** Log in using ssh to the container type **passwd** command
+
+**Q:** How to change password for noVNC access?
+**A:** Log in using ssh to the container go to the **.vnc** directory and type the **vncpasswd** command. Enter the password, confirm by typing it again, and when asked for the view-only password, press 'n'
+
+**Q:** What is the best/safest way to end a session via noVNC?
+**A:** Click **disconnect** from noVNC menu and/or close browser tab, or  click **Lock the screen** from Mate menu (left upper corner) and/or close browser tab
+
+**Q:** I clicked *End the current session* or *Turn off device* from the Mate menu and cannot log in via noVNC to the GUI. What should I do?
+**A:** Login via ssh to container and type: **vncserver -rfbport 5900 -geometry 1920x1080 -depth 24 -verbose -localhost no -autokill no &**
