@@ -1,7 +1,7 @@
-# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-3 -f Dockerfile.builder .
+# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-11 -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
-ARG CI_IMAGE_TAG=:ubuntu22.04-7
+ARG CI_IMAGE_TAG=:ubuntu22.04-11
 
 FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
@@ -62,5 +62,5 @@ FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 
 RUN sudo apt update && \
   DEBIAN_FRONTEND=noniteractive sudo -nE apt install -y fontconfig xserver-xorg && \
-  cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2022.3.1.tar.gz && tar xf pycharm-community-2022.3.1.tar.gz && rm pycharm-community-2022.3.1.tar.gz && \
+  cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2024.1.tar.gz && tar xf pycharm-community-2024.1.tar.gz && rm pycharm-community-2024.1.tar.gz && \
   cd "/home/${DEFAULT_USER}" && curl -o code_x64.deb -L https://go.microsoft.com/fwlink/?LinkID=760868 && sudo apt install -y ./code_x64.deb
