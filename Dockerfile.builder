@@ -1,7 +1,7 @@
-# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-7 -f Dockerfile.builder .
+# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-11 -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
-ARG CI_IMAGE_TAG=:ubuntu22.04-7
+ARG CI_IMAGE_TAG=:ubuntu22.04-11
 
 FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
@@ -65,7 +65,7 @@ RUN cd /home/${DEFAULT_USER} \
   && sudo apt-get install -y ./code_x64.deb \
   && rm code_x64.deb \
   && mkdir pycharm \
-  && wget -qO- 'https://download.jetbrains.com/python/pycharm-community-2023.3.3.tar.gz' | tar -xz -C pycharm --strip-components=1 \
+  && wget -qO- 'https://download.jetbrains.com/python/pycharm-community-2024.1.tar.gz' | tar -xz -C pycharm --strip-components=1 \
   && sudo rm -rf /var/lib/apt/lists/*
 
 ADD configs/Desktop.tar.gz .
