@@ -60,7 +60,15 @@ ENTRYPOINT [ "./docker_entrypoint.sh" ]
 
 FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 
-RUN sudo apt update && \
-  DEBIAN_FRONTEND=noniteractive sudo -nE apt install -y fontconfig xserver-xorg && \
+USER root
+
+RUN DEBIAN_FRONTEND=noniteractive apt update && \
+  curl -fSsL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | sudo tee /usr/share/keyrings/google-chrome.gpg > /dev/null \
+  && echo deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main | tee /etc/apt/sources.list.d/google-chrome.list \
+  && apt update \
+  && apt install -y google-chrome-stable \
+  && apt install -y fontconfig xserver-xorg && \
   cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2024.1.tar.gz && tar xf pycharm-community-2024.1.tar.gz && rm pycharm-community-2024.1.tar.gz && \
-  cd "/home/${DEFAULT_USER}" && curl -o code_x64.deb -L https://go.microsoft.com/fwlink/?LinkID=760868 && sudo apt install -y ./code_x64.deb
+  cd "/home/${DEFAULT_USER}" && curl -o code_x64.deb -L https://go.microsoft.com/fwlink/?LinkID=760868 && DEBIAN_FRONTEND=noniteractive apt install -y ./code_x64.deb
+
+USER ${DEFAULT_USER}
