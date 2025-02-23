@@ -19,7 +19,9 @@ ENV DEBIAN_FRONTEND=noniteractive
 
 USER root
 
-RUN (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
+RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
+    --mount=target=/var/cache/apt,type=cache,sharing=locked \
+    (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
   && (groupmod -o -g ${DEFAULT_USER_GID} ${DEFAULT_USER} || true) \
   && (addgroup --gid ${DOCKER_GROUP} docker || true) \
   && usermod -o -u ${DEFAULT_USER_UID} -g ${DOCKER_GROUP} ${DEFAULT_USER} \
@@ -62,7 +64,9 @@ FROM ${CI_REGISTRY_IMAGE}haf-builder$CI_IMAGE_TAG AS desktop-haf-builder
 
 USER root
 
-RUN DEBIAN_FRONTEND=noniteractive apt update && \
+RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
+    --mount=target=/var/cache/apt,type=cache,sharing=locked \
+    DEBIAN_FRONTEND=noniteractive apt update && \
   curl -fSsL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | sudo tee /usr/share/keyrings/google-chrome.gpg > /dev/null \
   && echo deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main | tee /etc/apt/sources.list.d/google-chrome.list \
   && apt update \
