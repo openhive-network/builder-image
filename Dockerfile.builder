@@ -73,6 +73,7 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   && apt install -y google-chrome-stable \
   && apt install -y fontconfig xserver-xorg && \
   cd "/home/${DEFAULT_USER}" && wget https://download.jetbrains.com/python/pycharm-community-2024.3.5.tar.gz && tar xf pycharm-community-2024.3.5.tar.gz && rm pycharm-community-2024.3.5.tar.gz && \
-  cd "/home/${DEFAULT_USER}" && curl -o code_x64.deb -L https://go.microsoft.com/fwlink/?LinkID=760868 && DEBIAN_FRONTEND=noniteractive apt install -y ./code_x64.deb
+  cd "/home/${DEFAULT_USER}" && curl -o code_x64.deb -L https://go.microsoft.com/fwlink/?LinkID=760868 && DEBIAN_FRONTEND=noniteractive apt install -y ./code_x64.deb && \
+  cd "/home/${DEFAULT_USER}" && curl -o klogg_x64.deb -L https://github.com/variar/klogg/releases/download/v22.06/klogg-22.06.0.1289-Linux-amd64-jammy.deb && DEBIAN_FRONTEND=noniteractive apt install -y ./klogg_x64.deb
 
 USER ${DEFAULT_USER}
