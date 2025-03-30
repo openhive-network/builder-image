@@ -1,7 +1,7 @@
 # docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-11 -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
-ARG CI_IMAGE_TAG=:ubuntu22.04-17
+ARG CI_IMAGE_TAG=:ubuntu24.04-1
 
 FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
@@ -33,7 +33,7 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/trusted.gpg.d/docker-archive-keyring.gpg \
   && add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(. /etc/os-release; echo "$UBUNTU_CODENAME") stable" \
   && apt update \
-  && apt -y install docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
+  && apt -y install pkexec docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
   && usermod -aG docker ${DEFAULT_USER} \
   && newgrp docker \
   && mv /usr/bin/pkexec /usr/bin/pkexec.old \
