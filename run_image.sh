@@ -1,9 +1,10 @@
-docker run -dti --restart always --init --pid=host --name haf-builder \
-	-v /storage1/data:/workspace \
-	-v /storage1/docker_cache:/var/lib/docker \
+docker run -dti --restart always --init --pid=host --name mzebrak-development \
+	-v ~/1workspace:/workspace \
+	-v ~/.clive:/home/haf_admin/.clive \
 	--privileged \
 	-p 2023:22 \
+	-p 8000:8000 \
 	--cap-add=SYS_PTRACE \
 	--cap-add=SYS_ADMIN \
 	--shm-size 1073741824 \
-	registry.gitlab.syncad.com/hive/haf/haf-builder:ubuntu24.04-1
+	mzebrak-development:ubuntu24.04-1
