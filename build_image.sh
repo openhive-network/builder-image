@@ -9,7 +9,7 @@ HOST_USER=$(whoami)
 DOCKER_GROUP=$(getent group docker | cut -d: -f3)
 
 
-CI_IMAGE_TAG=:ubuntu24.04-1
+CI_IMAGE_TAG=:ubuntu24.04-6
 
 export DOCKER_BUILDKIT=1
 
