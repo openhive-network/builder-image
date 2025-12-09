@@ -40,7 +40,9 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   && ln -s /usr/bin/sudo /usr/bin/pkexec \
   && rm -f /etc/service/sshd/down \
   && rm -rf /var/lib/apt/lists/* \
-  && /etc/my_init.d/00_regen_ssh_host_keys.sh
+  && /etc/my_init.d/00_regen_ssh_host_keys.sh \
+  && mkdir -vp /home/${DEFAULT_USER}/.ssh && chown ${DEFAULT_USER}:users /home/${DEFAULT_USER}/.ssh && chmod 755 /home/${DEFAULT_USER}/.ssh \
+  && mkdir -vp /home/hived/.ssh && chown hived:users /home/hived/.ssh && chmod 755 /home/hived/.ssh
 
 COPY sshd_config /etc/ssh/sshd_config
 
