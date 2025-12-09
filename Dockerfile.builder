@@ -15,7 +15,10 @@ ENV DEFAULT_USER_UID=${DEFAULT_USER_UID}
 ENV DEFAULT_USER_GID=${DEFAULT_USER_GID}
 ENV DOCKER_GROUP=${DOCKER_GROUP}
 ENV DISPLAY=host.docker.internal:0.0
-ENV DEBIAN_FRONTEND=noniteractive
+ENV DEBIAN_FRONTEND=noninteractive
+
+ENV ANTHROPIC_BASE_URL="http://claude.ccflare"
+ENV CLAUDE_CODE_OAUTH_TOKEN=haf-builder
 
 USER root
 
@@ -54,6 +57,9 @@ ADD --chown=${DEFAULT_USER} --chmod=644 .gitconfig /home/${DEFAULT_USER}/
 ADD --chown=${DEFAULT_USER} --chmod=644 authorized_keys /home/${DEFAULT_USER}/.ssh/authorized_keys
 ADD --chown=hived --chmod=644 authorized_keys /home/hived/.ssh/authorized_keys
 
+RUN curl -fsSL https://claude.ai/install.sh | bash \
+  && echo '{"hasCompletedOnboarding": true}' > /home/${DEFAULT_USER}/.claude.json
+
 VOLUME /workspace
 
 EXPOSE 22
@@ -79,3 +85,7 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   cd "/home/${DEFAULT_USER}" && curl -o klogg_x64.deb -L https://github.com/variar/klogg/releases/download/v22.06/klogg-22.06.0.1289-Linux-amd64-jammy.deb && DEBIAN_FRONTEND=noniteractive apt install -y ./klogg_x64.deb
 
 USER ${DEFAULT_USER}
+
+ENV ANTHROPIC_BASE_URL="http://claude.ccflare"
+ENV CLAUDE_CODE_OAUTH_TOKEN=haf-builder
+
