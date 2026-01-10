@@ -1,9 +1,11 @@
-# docker build --target=mzebrak-base -t mzebrak-development:ubuntu24.04-11 -f Dockerfile.builder .
+# Build: ./build_image.sh [--dotfiles]
+# Run:   ./run_image.sh
 
-ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
-ARG CI_IMAGE_TAG=:ubuntu24.04-11
+ARG BASE_IMAGE_REGISTRY=registry.gitlab.syncad.com/hive/haf/
+ARG BASE_IMAGE_NAME=ci-base-image
+ARG BASE_IMAGE_TAG=ubuntu24.04-11
 
-FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS mzebrak-base
+FROM ${BASE_IMAGE_REGISTRY}${BASE_IMAGE_NAME}:${BASE_IMAGE_TAG} AS mzebrak-base
 
 ARG DEFAULT_USER_UID=1000
 ARG DEFAULT_USER_GID=1000

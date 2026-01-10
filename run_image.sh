@@ -1,3 +1,6 @@
+IMAGE_NAME=mzebrak-development
+IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz1
+
 docker run -dti --restart always --init --pid=host --name mzebrak-development \
 	-v ~/1workspace:/workspace \
 	-v ~/.clive:/home/dmzebrak/.clive \
@@ -7,4 +10,4 @@ docker run -dti --restart always --init --pid=host --name mzebrak-development \
 	--cap-add=SYS_PTRACE \
 	--cap-add=SYS_ADMIN \
 	--shm-size 1073741824 \
-	mzebrak-development:ubuntu24.04-11
+	${IMAGE_NAME}:${IMAGE_TAG}

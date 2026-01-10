@@ -21,7 +21,8 @@ export DOCKER_BUILDKIT=1
 
 HOST_USER=$(whoami)
 DOCKER_GROUP=$(getent group docker | cut -d: -f3)
-CI_IMAGE_TAG=:ubuntu24.04-11
+IMAGE_NAME=mzebrak-development
+IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz1
 TARGET=mzebrak-base
 
 # Parse arguments
@@ -44,12 +45,10 @@ if [[ "$TARGET" == "mzebrak-dotfiles" ]]; then
   echo "Dotfiles SHA: $DOTFILES_SHA"
 fi
 
-docker build --target=${TARGET} --build-arg CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/ \
-  --build-arg CI_IMAGE_TAG=${CI_IMAGE_TAG} \
-  --build-arg DEFAULT_USER=dmzebrak \
+docker build --target=${TARGET} \
   --build-arg DEFAULT_USER_UID=$(id -u ${HOST_USER}) \
   --build-arg DEFAULT_USER_GID=$(id -g ${HOST_USER}) \
   --build-arg DOCKER_GROUP=${DOCKER_GROUP} \
   --build-arg DOTFILES_SHA=${DOTFILES_SHA} \
   --progress plain \
-  -t mzebrak-development${CI_IMAGE_TAG} -f Dockerfile.builder .
+  -t ${IMAGE_NAME}:${IMAGE_TAG} -f Dockerfile.builder .
