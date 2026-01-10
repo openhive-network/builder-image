@@ -1,9 +1,9 @@
-# docker build --target=haf-builder -t ${REGISTRY}hive-builder:ubuntu22.04-11 -f Dockerfile.builder .
+# docker build --target=mzebrak-base -t mzebrak-development:ubuntu24.04-11 -f Dockerfile.builder .
 
 ARG CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/
 ARG CI_IMAGE_TAG=:ubuntu24.04-11
 
-FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
+FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS mzebrak-base
 
 ARG DEFAULT_USER_UID=1000
 ARG DEFAULT_USER_GID=1000
@@ -11,6 +11,7 @@ ARG DEFAULT_USER=dmzebrak
 ARG DOCKER_GROUP=123
 
 ENV DEFAULT_USER=${DEFAULT_USER}
+ENV USER=${DEFAULT_USER}
 ENV DEFAULT_USER_UID=${DEFAULT_USER_UID}
 ENV DEFAULT_USER_GID=${DEFAULT_USER_GID}
 ENV DOCKER_GROUP=${DOCKER_GROUP}
@@ -65,4 +66,17 @@ EXPOSE 22
 STOPSIGNAL SIGINT
 
 ENTRYPOINT [ "./docker_entrypoint.sh" ]
+
+# Stage with dotfiles installed
+FROM mzebrak-base AS mzebrak-dotfiles
+
+# Clone dotfiles at specific commit
+ARG DOTFILES_SHA
+RUN git clone https://github.com/mzebrak/dotfiles.git /home/${DEFAULT_USER}/dotfiles \
+    && cd /home/${DEFAULT_USER}/dotfiles \
+    && git checkout ${DOTFILES_SHA} \
+    && make core \
+    && make claude-code-statusline \
+    # Change p10k OS icon to "docker" text
+    && sed -i "s/POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=.*/POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION='docker'/" /home/${DEFAULT_USER}/dotfiles/zsh/p10k.zsh
 
