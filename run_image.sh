@@ -7,4 +7,4 @@ docker run -dti --restart always --init --pid=host --name mzebrak-development \
 	--cap-add=SYS_PTRACE \
 	--cap-add=SYS_ADMIN \
 	--shm-size 1073741824 \
-	mzebrak-development:ubuntu24.04-1
+	mzebrak-development:ubuntu24.04-11
