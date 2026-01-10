@@ -1,3 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+
 IMAGE_NAME=mzebrak/mzebrak-development
 IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz1
 

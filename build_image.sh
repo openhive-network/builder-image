@@ -1,4 +1,4 @@
-#! /bin/bash
+#!/bin/bash
 #
 # Build mzebrak development Docker image
 #
@@ -9,7 +9,7 @@
 #   --help      Show this help message
 #
 
-set -e
+set -euo pipefail
 
 # Show help by parsing comments from this script
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then
