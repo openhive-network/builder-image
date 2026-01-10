@@ -22,7 +22,7 @@ export DOCKER_BUILDKIT=1
 HOST_USER=$(whoami)
 DOCKER_GROUP=$(getent group docker | cut -d: -f3)
 IMAGE_NAME=mzebrak-development
-IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz1
+IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz2
 TARGET=mzebrak-base
 
 # Parse arguments

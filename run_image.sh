@@ -2,7 +2,7 @@
 set -euo pipefail
 
 IMAGE_NAME=mzebrak-development
-IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz1
+IMAGE_TAG=haf-ci-base-ubuntu24.04-11-mz2
 
 docker run -dti --restart always --init --pid=host --name mzebrak-development \
 	-v ~/1workspace:/workspace \

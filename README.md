@@ -33,15 +33,15 @@ With dotfiles (zsh, p10k, etc.):
 
 ## Versioning
 
-Image name: `mzebrak-development:haf-ci-base-ubuntu24.04-11-mz1`
+Image name: `mzebrak-development:haf-ci-base-ubuntu24.04-11-mz2`
 
 Tag format: `haf-ci-base-<base-version>-mz<custom-version>`
 
 - `haf-ci-base-ubuntu24.04-11` - version of the base HAF image (`ci-base-image` from GitLab registry)
-- `mz1` - custom image version (increment when making changes)
+- `mz2` - custom image version (increment when making changes)
 
 Examples:
-- New HAF base image: `haf-ci-base-ubuntu24.04-12-mz1`
+- New HAF base image: `haf-ci-base-ubuntu24.04-12-mz2`
 - Custom changes: `haf-ci-base-ubuntu24.04-11-mz2`
 
 ## Running the container
