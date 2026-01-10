@@ -39,7 +39,7 @@ Once the container is running, you can access it by running the command
 ```bash
 CONTAINER_IP=$(docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' haf-builder)
 
-ssh haf_admin@${CONTAINER_IP}
+ssh dmzebrak@${CONTAINER_IP}
 ```
 
 ### Notes for VSC/PyCharm users
@@ -53,7 +53,7 @@ Access is best configured using the *~/.ssh/config* file example content below
 ```txt
 Host container
   HostName 172.16.0.12
-  User haf_admin
+  User dmzebrak
   Port 2023
   IdentityFile ~/.ssh/id_rsa
 ```
@@ -79,7 +79,7 @@ sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions container:/workspa
 or
 
 ```bash
-sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions,IdentityFile=~/.ssh/id_rsa haf_admin@172.16.0.12:/workspace/ ~/external/
+sshfs -o uid=$UID,gid=$GROUPS,allow_other,default_permissions,IdentityFile=~/.ssh/id_rsa dmzebrak@172.16.0.12:/workspace/ ~/external/
 
 ```
 

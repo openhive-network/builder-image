@@ -7,7 +7,7 @@ FROM ${CI_REGISTRY_IMAGE}ci-base-image$CI_IMAGE_TAG AS haf-builder
 
 ARG DEFAULT_USER_UID=1000
 ARG DEFAULT_USER_GID=1000
-ARG DEFAULT_USER=haf_admin
+ARG DEFAULT_USER=dmzebrak
 ARG DOCKER_GROUP=123
 
 ENV DEFAULT_USER=${DEFAULT_USER}
@@ -21,7 +21,9 @@ USER root
 
 RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
     --mount=target=/var/cache/apt,type=cache,sharing=locked \
-    (useradd -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
+    (useradd -m -s /bin/bash -c "Developer account" -o -u ${DEFAULT_USER_UID} -U ${DEFAULT_USER} || true) \
+  && mkdir -p /home/${DEFAULT_USER}/.ssh \
+  && chown -R ${DEFAULT_USER_UID}:${DEFAULT_USER_GID} /home/${DEFAULT_USER} \
   && (groupmod -o -g ${DEFAULT_USER_GID} ${DEFAULT_USER} || true) \
   && (addgroup --gid ${DOCKER_GROUP} docker || true) \
   && usermod -o -u ${DEFAULT_USER_UID} -g ${DOCKER_GROUP} ${DEFAULT_USER} \
@@ -35,6 +37,8 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   && apt update \
   && apt -y install pkexec docker-ce docker-ce-cli docker-compose-plugin jq rsync gdb bash-completion \
   && usermod -aG docker ${DEFAULT_USER} \
+  && usermod -aG users ${DEFAULT_USER} \
+  && echo "${DEFAULT_USER} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers \
   && newgrp docker \
   && mv /usr/bin/pkexec /usr/bin/pkexec.old \
   && ln -s /usr/bin/sudo /usr/bin/pkexec \
@@ -45,6 +49,7 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
 COPY sshd_config /etc/ssh/sshd_config
 
 USER ${DEFAULT_USER}
+WORKDIR /home/${DEFAULT_USER}
 
 COPY docker_entrypoint.sh /home/${DEFAULT_USER}
 ADD --chown=${DEFAULT_USER} --chmod=644 authorized_keys /home/${DEFAULT_USER}/.ssh/authorized_keys

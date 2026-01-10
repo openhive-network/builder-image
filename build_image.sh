@@ -14,7 +14,7 @@ export DOCKER_BUILDKIT=1
 
 docker build --target=haf-builder --build-arg CI_REGISTRY_IMAGE=registry.gitlab.syncad.com/hive/haf/ \
   --build-arg CI_IMAGE_TAG=${CI_IMAGE_TAG} \
-  --build-arg DEFAULT_USER=haf_admin \
+  --build-arg DEFAULT_USER=dmzebrak \
   --build-arg DEFAULT_USER_UID=$(id -u ${HOST_USER}) \
   --build-arg DEFAULT_USER_GID=$(id -g ${HOST_USER}) \
   --build-arg DOCKER_GROUP=${DOCKER_GROUP} \

@@ -1,6 +1,6 @@
 docker run -dti --restart always --init --pid=host --name mzebrak-development \
 	-v ~/1workspace:/workspace \
-	-v ~/.clive:/home/haf_admin/.clive \
+	-v ~/.clive:/home/dmzebrak/.clive \
 	--privileged \
 	-p 2023:22 \
 	-p 8000:8000 \
