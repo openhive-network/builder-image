@@ -44,7 +44,10 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
   && ln -s /usr/bin/sudo /usr/bin/pkexec \
   && rm -f /etc/service/sshd/down \
   && rm -rf /var/lib/apt/lists/* \
-  && /etc/my_init.d/00_regen_ssh_host_keys.sh
+  && /etc/my_init.d/00_regen_ssh_host_keys.sh \
+  # Make poetry globally available for all users
+  && cp -r /home/haf_admin/.local/share/pypoetry /opt/pypoetry \
+  && ln -sf /opt/pypoetry/venv/bin/poetry /usr/local/bin/poetry
 
 COPY sshd_config /etc/ssh/sshd_config
 
