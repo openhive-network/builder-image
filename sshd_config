@@ -98,7 +98,7 @@ ChallengeResponseAuthentication no
 # securityserver.so line in /etc/pam.d/sshd.
 UsePAM yes
 
-#AllowAgentForwarding yes
+AllowAgentForwarding no
 #AllowTcpForwarding yes
 #GatewayPorts no
 X11Forwarding yes
@@ -123,7 +123,7 @@ X11Forwarding yes
 #Banner none
 
 # override default of no subsystems
-Subsystem	sftp	/usr/lib/openssh/sftp-server
+Subsystem	sftp	/usr/libexec/openssh/sftp-server
 
 # Example of overriding settings on a per-user basis
 #Match User anoncvs
@@ -133,4 +133,6 @@ Subsystem	sftp	/usr/lib/openssh/sftp-server
 
 
 HostkeyAlgorithms +ssh-rsa
-PubkeyAcceptedAlgorithms +ssh-rsa
+# OpenSSH 8.0 (AlmaLinux 8) uses PubkeyAcceptedKeyTypes; PubkeyAcceptedAlgorithms
+# was only added in 8.5. The KeyTypes spelling is still accepted on newer versions.
+PubkeyAcceptedKeyTypes +ssh-rsa
