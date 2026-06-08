@@ -115,20 +115,15 @@ FROM haf-builder AS desktop-haf-builder
 
 USER root
 
-# Desktop GUI tooling, ported to AlmaLinux 8 / dnf. Chrome and VSCode come from
-# their official RPM repos; klogg ships an Oracle Linux 8 (RHEL8-compatible) RPM.
+# Desktop GUI tooling, ported to AlmaLinux 8 / dnf. Chrome comes from its
+# official RPM repo; klogg ships an Oracle Linux 8 (RHEL8-compatible) RPM. The
+# X11/font libs are kept because Chrome needs them for X11 forwarding.
 RUN --mount=target=/var/cache/dnf,type=cache,sharing=locked \
     printf '%s\n' '[google-chrome]' 'name=google-chrome' 'baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64' 'enabled=1' 'gpgcheck=1' 'gpgkey=https://dl.google.com/linux/linux_signing_key.pub' > /etc/yum.repos.d/google-chrome.repo \
-  && rpm --import https://packages.microsoft.com/keys/microsoft.asc \
-  && printf '%s\n' '[code]' 'name=Visual Studio Code' 'baseurl=https://packages.microsoft.com/yumrepos/vscode' 'enabled=1' 'gpgcheck=1' 'gpgkey=https://packages.microsoft.com/keys/microsoft.asc' > /etc/yum.repos.d/vscode.repo \
   && dnf -y --disablerepo='pgdg*' install \
-       google-chrome-stable code \
+       google-chrome-stable \
        fontconfig xorg-x11-xauth xorg-x11-fonts-Type1 mesa-libgbm \
-  && dnf -y --disablerepo='pgdg*' --nogpgcheck install https://github.com/variar/klogg/releases/download/v22.06/klogg-22.06.0.1289-Linux-amd64-oracle8.rpm \
-  && cd "/home/${DEFAULT_USER}" \
-  && wget https://download.jetbrains.com/python/pycharm-community-2024.3.5.tar.gz \
-  && tar xf pycharm-community-2024.3.5.tar.gz \
-  && rm pycharm-community-2024.3.5.tar.gz
+  && dnf -y --disablerepo='pgdg*' --nogpgcheck install https://github.com/variar/klogg/releases/download/v22.06/klogg-22.06.0.1289-Linux-amd64-oracle8.rpm
 
 USER ${DEFAULT_USER}
 
