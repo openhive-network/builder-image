@@ -38,7 +38,7 @@ RUN --mount=target=/var/cache/dnf,type=cache,sharing=locked \
   && dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo \
   && dnf -y --disablerepo='pgdg*' install \
        docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin \
-       openssh-server openssh-clients jq rsync gdb bash-completion iputils \
+       openssh-server openssh-clients jq rsync gdb bash-completion iputils htop \
   && usermod -aG docker ${DEFAULT_USER} \
   && ln -sf /usr/bin/sudo /usr/bin/pkexec \
   && echo "${DEFAULT_USER} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/99-${DEFAULT_USER} \
@@ -65,6 +65,20 @@ RUN . /opt/rh/gcc-toolset-14/enable 2>/dev/null || true; \
   && cmake --install /tmp/wabt/build \
   && rm -rf /tmp/wabt
 
+# GNU screen has no AlmaLinux 8 package, so build it from source.
+ENV SCREEN_VERSION=4.9.1
+
+RUN --mount=target=/var/cache/dnf,type=cache,sharing=locked \
+    . /opt/rh/gcc-toolset-14/enable 2>/dev/null || true; \
+    dnf -y --disablerepo='pgdg*' install ncurses-devel \
+  && curl -fsSL -o /tmp/screen.tar.gz https://ftp.gnu.org/gnu/screen/screen-${SCREEN_VERSION}.tar.gz \
+  && tar -xzf /tmp/screen.tar.gz -C /tmp \
+  && cd /tmp/screen-${SCREEN_VERSION} \
+  && ./configure --prefix=/usr/local \
+  && make -j"$(nproc)" \
+  && make install \
+  && cd / && rm -rf /tmp/screen.tar.gz /tmp/screen-${SCREEN_VERSION}
+
 USER ${DEFAULT_USER}
 
 # The base image's default user is "hived", so Docker leaves HOME=/home/hived
@@ -83,6 +97,18 @@ RUN curl -fsSL https://claude.ai/install.sh | bash \
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
     . /home/${DEFAULT_USER}/.cargo/env && \
     cargo install twiggy
+
+# Node via nvm (LTS) + pnpm (latest). nvm is per-user, so expose it to login
+# shells through /etc/profile.d (sudo is passwordless for ${DEFAULT_USER}).
+ENV NVM_VERSION=v0.40.5
+
+RUN curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | bash \
+  && export NVM_DIR="$HOME/.nvm" \
+  && . "$NVM_DIR/nvm.sh" \
+  && nvm install --lts \
+  && nvm alias default 'lts/*' \
+  && npm install -g pnpm@latest \
+  && printf 'export NVM_DIR="%s/.nvm"\n[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"\n' "$HOME" | sudo tee /etc/profile.d/nvm.sh >/dev/null
 
 
 ENV PATH="/home/${DEFAULT_USER}/.local/bin:/home/${DEFAULT_USER}/.cargo/bin:${PATH}"
