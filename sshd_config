@@ -98,7 +98,7 @@ ChallengeResponseAuthentication no
 # securityserver.so line in /etc/pam.d/sshd.
 UsePAM yes
 
-AllowAgentForwarding no
+#AllowAgentForwarding yes
 #AllowTcpForwarding yes
 #GatewayPorts no
 X11Forwarding yes
