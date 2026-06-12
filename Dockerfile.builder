@@ -111,6 +111,16 @@ RUN curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/inst
   && printf 'export NVM_DIR="%s/.nvm"\n[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"\n' "$HOME" | sudo tee /etc/profile.d/nvm.sh >/dev/null
 
 
+# AlmaLinux 8 only packages ninja 1.8.2 (from 2017), which breaks modern builds.
+# Install the latest ninja release binary (verified to run on this image's
+# glibc 2.28) into /usr/local/bin so it precedes the old /usr/bin/ninja in PATH.
+ENV NINJA_VERSION=1.13.2
+RUN curl -fsSL -o /tmp/ninja.zip https://github.com/ninja-build/ninja/releases/download/v${NINJA_VERSION}/ninja-linux.zip \
+  && sudo unzip -oq /tmp/ninja.zip -d /usr/local/bin \
+  && sudo chmod 0755 /usr/local/bin/ninja \
+  && rm -f /tmp/ninja.zip \
+  && ninja --version
+
 ENV PATH="/home/${DEFAULT_USER}/.local/bin:/home/${DEFAULT_USER}/.cargo/bin:${PATH}"
 
 # Config files copied last so editing them invalidates only these cheap layers,
